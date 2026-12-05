@@ -1,4 +1,4 @@
-package com.shopease.shopeasecustomer
+package com.aquamart.aquamartcustomer
 
 import io.flutter.embedding.android.FlutterActivity
 

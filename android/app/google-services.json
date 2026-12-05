@@ -1,15 +1,15 @@
 {
   "project_info": {
     "project_number": "1075623434407",
-    "project_id": "shopeasecyber",
-    "storage_bucket": "shopeasecyber.firebasestorage.app"
+    "project_id": "aquamartcyber",
+    "storage_bucket": "aquamartcyber.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
         "mobilesdk_app_id": "1:1075623434407:android:3345c21ebc5854a5dbe382",
         "android_client_info": {
-          "package_name": "com.shopease.shopeasecustomer"
+          "package_name": "com.aquamart.aquamartcustomer"
         }
       },
       "oauth_client": [],

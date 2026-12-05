@@ -18,9 +18,9 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.shopease.shopeasecustomer"
+    namespace = "com.aquamart.aquamartcustomer"
     compileSdk = flutter.compileSdkVersion
-    ndkVersion = "25.1.8937393"
+    ndkVersion = "28.2.13676358"
 
 
 
@@ -42,11 +42,12 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.shopease.shopeasecustomer"
+        applicationId = "com.aquamart.aquamartcustomer"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        multiDexEnabled = true
     }
 
     signingConfigs {
@@ -61,6 +62,14 @@ android {
     buildTypes {
         getByName("release") {
             signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = true        // R8 — removes dead code
+            isShrinkResources = true      // strips unused resources
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        getByName("debug") {
             isMinifyEnabled = false
             isShrinkResources = false
         }

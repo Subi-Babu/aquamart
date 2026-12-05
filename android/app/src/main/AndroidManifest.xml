@@ -17,7 +17,7 @@
 
 
     <application
-        android:label="ShopEase"
+        android:label="AquaMart"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
 
