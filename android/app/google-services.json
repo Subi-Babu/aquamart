@@ -1,21 +1,21 @@
 {
   "project_info": {
-    "project_number": "1075623434407",
-    "project_id": "aquamartcyber",
-    "storage_bucket": "aquamartcyber.firebasestorage.app"
+    "project_number": "285897219328",
+    "project_id": "aquamart-8d751",
+    "storage_bucket": "aquamart-8d751.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1075623434407:android:3345c21ebc5854a5dbe382",
+        "mobilesdk_app_id": "1:285897219328:android:5b9ed79b85094f5d7727e5",
         "android_client_info": {
-          "package_name": "com.aquamart.aquamartcustomer"
+          "package_name": "com.aqua.aquamart"
         }
       },
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAh1mHaXdZ94S1rAUaXK_-svNeoZ7g2ipA"
+          "current_key": "AIzaSyCf7tBR37CuzBdrxP8M_RoAt19R_r4xlCo"
         }
       ],
       "services": {
