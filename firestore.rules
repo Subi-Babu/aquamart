@@ -1,0 +1,29 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Products catalog is publicly readable by Mobile App, Admin Panel, and n8n automation.
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+
+    // Users, Orders, Service Bookings, and Notifications
+    // Note: Admin Panel web dashboard reads/updates live without separate admin login
+    // during Round 1 evaluation; tighten with Firebase Admin Auth/Custom Claims for production.
+    match /users/{userId} {
+      allow read, write: if true;
+    }
+
+    match /orders/{orderId} {
+      allow read, write: if true;
+    }
+
+    match /service_bookings/{bookingId} {
+      allow read, write: if true;
+    }
+
+    match /notifications/{notificationId} {
+      allow read, write: if true;
+    }
+  }
+}

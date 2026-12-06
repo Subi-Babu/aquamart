@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AquaMart Admin Panel · Live Firestore Control Center</title>
+    <link rel="icon" href="/favicon.jpg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="brand-box">
+          <img src="/logo.jpg" alt="AquaMart" class="brand-logo" />
+          <span class="badge-admin">ADMIN CONTROL</span>
+        </div>
+
+        <nav class="nav">
+          <button class="nav-btn active" data-tab="orders">
+            <span>📦</span> Live Orders
+            <span class="pill" id="count-orders">0</span>
+          </button>
+          <button class="nav-btn" data-tab="dealers">
+            <span>🏪</span> Dealer Approvals
+            <span class="pill warn" id="count-pending-dealers">0</span>
+          </button>
+          <button class="nav-btn" data-tab="services">
+            <span>🛠️</span> Service Desk
+            <span class="pill" id="count-services">0</span>
+          </button>
+          <button class="nav-btn" data-tab="catalog">
+            <span>💧</span> Catalog
+            <span class="pill" id="count-products">0</span>
+          </button>
+        </nav>
+
+        <div class="sync-card">
+          <div class="sync-dot-row">
+            <span class="pulse-dot"></span>
+            <strong id="sync-label">Connecting Firestore...</strong>
+          </div>
+          <p class="muted">Project: <code>aquamart-8d751</code></p>
+          <p class="muted">Real-time <code>onSnapshot</code> sync (zero refresh)</p>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <h1 id="page-title">Live Orders</h1>
+            <p class="muted" id="page-subtitle">
+              Customer retail &amp; Dealer bulk orders updating automatically in real time
+            </p>
+          </div>
+          <div class="topbar-actions">
+            <input
+              id="search-input"
+              type="search"
+              placeholder="Search order ID, user, GST, model..."
+              class="search-box"
+            />
+          </div>
+        </header>
+
+        <section class="kpis">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Revenue</span>
+            <strong class="kpi-value" id="kpi-revenue">₹0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Orders</span>
+            <strong class="kpi-value" id="kpi-orders">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Pending Dealers</span>
+            <strong class="kpi-value warn-text" id="kpi-dealers">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Open Service Tickets</span>
+            <strong class="kpi-value" id="kpi-services">0</strong>
+          </div>
+        </section>
+
+        <section id="tab-orders" class="tab-panel active">
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer / Dealer</th>
+                  <th>Type</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Payment</th>
+                  <th>Address</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="orders-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-dealers" class="tab-panel">
+          <div class="cards-grid" id="dealers-grid"></div>
+        </section>
+
+        <section id="tab-services" class="tab-panel">
+          <div class="table-card">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Customer</th>
+                  <th>Service</th>
+                  <th>Model</th>
+                  <th>Slot &amp; Address</th>
+                  <th>Technician</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="services-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="tab-catalog" class="tab-panel">
+          <div class="cards-grid" id="catalog-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

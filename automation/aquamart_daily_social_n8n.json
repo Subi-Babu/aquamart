@@ -1,0 +1,203 @@
+{
+  "name": "AquaMart Daily AI Instagram & WhatsApp Status Publisher",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "schedule-daily",
+      "name": "Daily 9 AM Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [160, 260]
+    },
+    {
+      "parameters": {
+        "url": "https://firestore.googleapis.com/v1/projects/aquamart-8d751/databases/(default)/documents/products?pageSize=60",
+        "options": {}
+      },
+      "id": "fetch-firestore-products",
+      "name": "Fetch Firestore Catalog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [380, 260]
+    },
+    {
+      "parameters": {
+        "jsCode": "const docs = $input.first().json.documents || [];\nconst dayIndex = Math.floor(Date.now() / 86400000) % Math.max(docs.length, 1);\nconst doc = docs[dayIndex];\nconst f = doc?.fields || {};\nconst str = (k, d='') => f[k]?.stringValue ?? d;\nconst num = (k, d=0) => Number(f[k]?.integerValue ?? f[k]?.doubleValue ?? d);\nreturn [{\n  json: {\n    sku: str('sku', 'AQM-PUR-101'),\n    name: str('name', 'AquaMart PureFlow Pro 12L RO+UV+UF Purifier'),\n    category: str('category', 'Purifiers'),\n    description: str('description', '7-stage RO+UV+UF purifier with live digital TDS display.'),\n    retailPrice: num('retailPrice', 13499),\n    wholesalePrice: num('wholesalePrice', 9299),\n    imagePrompt: `Clean studio e-commerce product photography of ${str('name', 'modern RO water purifier')}, sleek white and ocean blue housing, soft gray background, sharp commercial lighting, 4k`\n  }\n}];"
+      },
+      "id": "pick-daily-product",
+      "name": "Pick Daily Product",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [600, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={{$env.GEMINI_API_KEY}}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: `Write a crisp, high-converting Instagram post caption (under 110 words) plus 8 relevant hashtags for this water purification product: ${$json.name} (${$json.category}) priced at ₹${$json.retailPrice}. Highlights: ${$json.description}. Brand: AquaMart.` }] }] }) }}",
+        "options": {}
+      },
+      "id": "gemini-caption",
+      "name": "Generate Caption (Gemini Free)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [840, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.HF_TOKEN}}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ inputs: $json.imagePrompt }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "hf-image-gen",
+      "name": "Generate Image (Hugging Face)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [840, 380]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.imgbb.com/1/upload?key={{$env.IMGBB_API_KEY}}",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "image",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "upload-imgbb",
+      "name": "Host Image (ImgBB Free)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 380]
+    },
+    {
+      "parameters": {
+        "jsCode": "const caption = $('Generate Caption (Gemini Free)').first().json?.candidates?.[0]?.content?.parts?.[0]?.text || 'Pure hydration every day with AquaMart! #AquaMart #WaterPurifier #ROPurifier #CleanWater';\nconst imageUrl = $('Host Image (ImgBB Free)').first().json?.data?.url;\nreturn [{ json: { caption, imageUrl } }];"
+      },
+      "id": "merge-post-payload",
+      "name": "Prepare Social Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, 260]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{$env.IG_USER_ID}}/media",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ image_url: $json.imageUrl, caption: $json.caption, access_token: $env.META_ACCESS_TOKEN }) }}",
+        "options": {}
+      },
+      "id": "ig-create-container",
+      "name": "Instagram Create Media Container",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{$env.IG_USER_ID}}/media_publish",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ creation_id: $json.id, access_token: $env.META_ACCESS_TOKEN }) }}",
+        "options": {}
+      },
+      "id": "ig-publish",
+      "name": "Instagram Publish Post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1800, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://waha:3000/api/default/status/image",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ file: { url: $json.imageUrl, mimetype: 'image/jpeg' }, caption: $json.caption }) }}",
+        "options": {}
+      },
+      "id": "waha-whatsapp-status",
+      "name": "WAHA Post WhatsApp Status (Bonus)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 380]
+    }
+  ],
+  "connections": {
+    "Daily 9 AM Trigger": {
+      "main": [[{ "node": "Fetch Firestore Catalog", "type": "main", "index": 0 }]]
+    },
+    "Fetch Firestore Catalog": {
+      "main": [[{ "node": "Pick Daily Product", "type": "main", "index": 0 }]]
+    },
+    "Pick Daily Product": {
+      "main": [[
+        { "node": "Generate Caption (Gemini Free)", "type": "main", "index": 0 },
+        { "node": "Generate Image (Hugging Face)", "type": "main", "index": 0 }
+      ]]
+    },
+    "Generate Image (Hugging Face)": {
+      "main": [[{ "node": "Host Image (ImgBB Free)", "type": "main", "index": 0 }]]
+    },
+    "Generate Caption (Gemini Free)": {
+      "main": [[{ "node": "Prepare Social Payload", "type": "main", "index": 0 }]]
+    },
+    "Host Image (ImgBB Free)": {
+      "main": [[{ "node": "Prepare Social Payload", "type": "main", "index": 0 }]]
+    },
+    "Prepare Social Payload": {
+      "main": [[
+        { "node": "Instagram Create Media Container", "type": "main", "index": 0 },
+        { "node": "WAHA Post WhatsApp Status (Bonus)", "type": "main", "index": 0 }
+      ]]
+    },
+    "Instagram Create Media Container": {
+      "main": [[{ "node": "Instagram Publish Post", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
